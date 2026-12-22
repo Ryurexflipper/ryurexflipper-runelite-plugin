@@ -7,6 +7,8 @@
 **Grand Exchange flip suggestions, prices and flip tracking, in a RuneLite side panel.**
 
 [Website](https://ryurexflipper.bond) ·
+[Plugin docs](https://ryurexflipper.bond/docs/plugin.html) ·
+[All docs](https://ryurexflipper.bond/docs/index.html) ·
 [Discord](https://discord.gg/kYqgq2uDvB) ·
 [Privacy](https://ryurexflipper.bond/privacy) ·
 [Report a problem](../../issues)
@@ -46,6 +48,19 @@ Profit is always shown after tax.
 4. Read the notice about the third-party server and accept it if you agree.
 
 Lost your key? `!apikey new` replaces it, and the old key stops working.
+
+### Use it with your own PC (local API key)
+
+If you run the [Ryurexflipper engine](https://github.com/Ryurexflipper/RYUREX-OSRS-Ultimate-Flipper) yourself, the plugin
+can use that instead of ryurexflipper.bond:
+
+1. In the Ryurexflipper desktop app, open **Settings** and find **RuneLite plugin - local API key (this PC only)**.
+2. Press **Make local API key** and copy the key.
+3. In this plugin's settings, set **Server** to **Local (127.0.0.1:3420)** and paste the key into **API key**.
+
+This key only works with the engine on your own PC. Your `!apikey` key is for ryurexflipper.bond.
+
+More help: [plugin docs](https://ryurexflipper.bond/docs/plugin.html).
 
 ## What is sent
 
