@@ -19,8 +19,9 @@ import javax.swing.JPasswordField;
 /** Logged-out card: explains how to get a key, takes it, asks consent, connects. */
 class ConnectPanel extends JPanel
 {
-	static final String CONSENT_TEXT = "<html><body style='width:220px'>Ryurex Flipper will send requests, including your IP address "
+	static final String CONSENT_TEXT = "<html><body style='width:220px'>Ryurexflipper will send requests, including your IP address "
 		+ "and your API key, to ryurexflipper.bond, a third-party server not controlled by the RuneLite developers."
+		+ " Item icons are loaded from the public jsDelivr CDN."
 		+ "<br><br>Continue?</body></html>";
 
 	private final AuthService auth;
@@ -43,7 +44,7 @@ class ConnectPanel extends JPanel
 		Theme.surface(card, Theme.PANEL);
 		card.setBorder(Theme.card());
 
-		JLabel title = new JLabel("Ryurex Flipper");
+		JLabel title = new JLabel("Ryurexflipper");
 		title.setFont(Theme.title());
 		title.setForeground(Theme.ACCENT);
 		card.add(left(title));
@@ -106,7 +107,7 @@ class ConnectPanel extends JPanel
 			showStatus(AuthState.of(AuthState.Phase.NO_KEY, "Paste your API key first."));
 			return;
 		}
-		int answer = JOptionPane.showConfirmDialog(this, CONSENT_TEXT, "Ryurex Flipper",
+		int answer = JOptionPane.showConfirmDialog(this, CONSENT_TEXT, "Ryurexflipper",
 			JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 		if (answer != JOptionPane.YES_OPTION)
 		{

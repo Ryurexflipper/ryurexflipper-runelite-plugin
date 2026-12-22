@@ -192,7 +192,7 @@ public class AuthService
 				}
 				if (isOlder(RyurexApiClient.VERSION, me.getMinPluginVersion()))
 				{
-					return new AuthState(AuthState.Phase.ERROR, me, "Plugin is outdated. Please update Ryurex Flipper.");
+					return new AuthState(AuthState.Phase.ERROR, me, "Plugin is outdated. Please update Ryurexflipper.");
 				}
 				return new AuthState(AuthState.Phase.CONNECTED, me, "Connected");
 			case UNAUTHORIZED:

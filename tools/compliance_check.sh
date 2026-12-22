@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Grep gate for RuneLite Plugin Hub rules (see AGENTS.md). Exits 1 if a forbidden pattern is found in src/main.
+# Grep gate for RuneLite Plugin Hub rules. Exits 1 if a forbidden pattern is found in src/main.
 # Run from the plugin root: bash tools/compliance_check.sh
 cd "$(dirname "$0")/.." || exit 2
 patterns=(

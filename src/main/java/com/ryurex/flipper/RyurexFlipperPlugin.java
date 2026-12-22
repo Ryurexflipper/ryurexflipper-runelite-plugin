@@ -54,9 +54,9 @@ import net.runelite.client.ui.NavigationButton;
 
 @Slf4j
 @PluginDescriptor(
-	name = "Ryurex Flipper",
+	name = "Ryurexflipper",
 	internalName = "ryurex-flipper",
-	description = "Links RuneLite to Ryurex Flipper",
+	description = "Grand Exchange flip suggestions, prices and flip tracking from Ryurexflipper",
 	tags = {"grand exchange", "flipping", "ge", "ryurex"}
 )
 public class RyurexFlipperPlugin extends Plugin
@@ -272,7 +272,7 @@ public class RyurexFlipperPlugin extends Plugin
 		panel.start();
 
 		navButton = NavigationButton.builder()
-			.tooltip("Ryurex Flipper")
+			.tooltip("Ryurexflipper")
 			.icon(Theme.navIcon())
 			.priority(5)
 			.panel(panel)
@@ -362,7 +362,7 @@ public class RyurexFlipperPlugin extends Plugin
 		clientThread.invokeLater(this::resumeAfterEnable);
 		// the plugin may be switched on while the Grand Exchange is already open
 		clientThread.invokeLater(() -> openItemSync.setGeOpen(client.getWidget(net.runelite.api.gameval.InterfaceID.GE_OFFERS, 0) != null));
-		log.debug("Ryurex Flipper started");
+		log.debug("Ryurexflipper started");
 	}
 
 	@Override
@@ -398,7 +398,7 @@ public class RyurexFlipperPlugin extends Plugin
 		authService.shutDown();
 		panel = null;
 		navButton = null;
-		log.debug("Ryurex Flipper stopped");
+		log.debug("Ryurexflipper stopped");
 	}
 
 	/** Item id for an exact (case-insensitive, trimmed) name, 0 when the item list has no such item. */

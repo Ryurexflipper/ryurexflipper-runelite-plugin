@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Build the Ryurex Flipper RuneLite plugin jar and (optionally) install it for your normal RuneLite client.
+    Build the Ryurexflipper RuneLite plugin jar and (optionally) install it for your normal RuneLite client.
 
 .EXAMPLE
     .\build-plugin.ps1              # build only -> build\libs\ryurex-flipper.jar
@@ -20,6 +20,13 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
+# Gradle needs JDK 11. Use JAVA_HOME when it is set, otherwise look for an installed Temurin 11.
+if (-not $env:JAVA_HOME) {
+    $jdk = Get-ChildItem "$env:ProgramFiles\Eclipse Adoptium" -Directory -Filter "jdk-11*" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($jdk) { $env:JAVA_HOME = $jdk.FullName }
+}
+
 Write-Host "[build] compiling and running tests ..."
 & .\gradlew.bat build --console=plain
 if ($LASTEXITCODE -ne 0) { throw "[build] gradle build failed (exit $LASTEXITCODE)" }
@@ -37,7 +44,7 @@ if ($Install) {
     Get-ChildItem -Path $dest -Filter "ryurex-flipper*.jar" -ErrorAction SilentlyContinue | Remove-Item -Force
     Copy-Item $jar.FullName (Join-Path $dest $jar.Name) -Force
     Write-Host "[install] copied to $dest"
-    Write-Host "[install] start RuneLite with --developer-mode, then enable 'Ryurex Flipper' in the plugin list"
+    Write-Host "[install] start RuneLite with --developer-mode, then enable 'Ryurexflipper' in the plugin list"
 }
 
 if ($Run) {

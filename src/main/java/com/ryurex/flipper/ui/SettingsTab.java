@@ -136,10 +136,10 @@ class SettingsTab implements Tab
 		account.add(disconnect);
 		body.add(left(account));
 
-		JLabel more = Cards.text("More options: RuneLite settings > Ryurex Flipper", Theme.MUTED);
+		JLabel more = Cards.text("More options: RuneLite settings > Ryurexflipper", Theme.MUTED);
 		more.setToolTipText("Server, sync, offers, free-to-play, Hardcore, list size, capital and Grand Exchange extras");
 		body.add(left(more));
-		body.add(left(Cards.text("Ryurex Flipper " + RyurexApiClient.VERSION, Theme.MUTED)));
+		body.add(left(Cards.text("Ryurexflipper " + RyurexApiClient.VERSION, Theme.MUTED)));
 		body.add(left(note));
 
 		JPanel wrap = new JPanel(new BorderLayout());

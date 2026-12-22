@@ -607,7 +607,7 @@ class ListsTab implements Tab
 				return;
 			}
 			int answer = JOptionPane.showConfirmDialog(root, "Remove all " + n + " items from " + noun.toLowerCase(Locale.ROOT)
-				+ " here and on your account?", "Ryurex Flipper", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+				+ " here and on your account?", "Ryurexflipper", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 			if (answer != JOptionPane.YES_OPTION)
 			{
 				return;
