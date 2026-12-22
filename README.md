@@ -28,6 +28,16 @@ changes or cancels an offer for you.
 
 Profit is always shown after tax.
 
+## Screenshots
+
+| Picks | Scan | Item details |
+|:---:|:---:|:---:|
+| <img src="docs/images/picks.png" alt="Picks tab with flip suggestions for 50 million gp" width="240"> | <img src="docs/images/scan.png" alt="Scan tab listing items that dropped in price" width="240"> | <img src="docs/images/item.png" alt="Item tab with a 24-hour chart and profit after tax" width="240"> |
+
+**On your Grand Exchange slots:** hover an offer to see whether its price is still competitive.
+
+<img src="docs/images/offer-slot.png" alt="Hover card on an offer slot with current prices, profit after tax and a price chart" width="360">
+
 ## Get started
 
 1. Join the [Discord server](https://discord.gg/kYqgq2uDvB) and finish verification.
