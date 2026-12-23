@@ -91,7 +91,7 @@ class SettingsTab implements Tab
 		Theme.surface(trades, Theme.BG);
 		JButton importBtn = Theme.button("Import GE history", Theme.PANEL_2);
 		importBtn.setToolTipText("<html>Reads RuneLite's own Grand Exchange history (the History window) and adds trades, flips and<br>"
-			+ "recipe totals this plugin missed. Nothing is counted twice and nothing is sent to the server.</html>");
+			+ "recipe totals this plugin missed. Nothing is counted twice. Sent to your account only if \"Send my GE offers\" is on.</html>");
 		JLabel importStatus = Cards.text(" ", Theme.MUTED);
 		importBtn.addActionListener(e ->
 		{

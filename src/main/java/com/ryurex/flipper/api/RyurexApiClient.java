@@ -55,6 +55,10 @@ public class RyurexApiClient
 	/** GET using the key stored in config. */
 	public <T> void get(String path, Class<T> type, Consumer<ApiResult<T>> callback)
 	{
+		if (blockedBySyncOff(callback))
+		{
+			return;
+		}
 		get(path, config.apiKey(), type, callback);
 	}
 
@@ -67,6 +71,10 @@ public class RyurexApiClient
 	/** GET with the stored key, query parameters and an optional ETag (answers NOT_MODIFIED on 304). */
 	public <T> void get(String path, Map<String, String> query, String etag, Class<T> type, Consumer<ApiResult<T>> callback)
 	{
+		if (blockedBySyncOff(callback))
+		{
+			return;
+		}
 		get(path, config.apiKey(), query, etag, type, callback);
 	}
 
@@ -127,6 +135,10 @@ public class RyurexApiClient
 	/** POST a JSON body with the stored key. The body is serialised with the injected Gson. */
 	public <T> void post(String path, Object body, Class<T> type, Consumer<ApiResult<T>> callback)
 	{
+		if (blockedBySyncOff(callback))
+		{
+			return;
+		}
 		String key = config.apiKey() == null ? "" : config.apiKey().trim();
 		if (key.isEmpty())
 		{
@@ -147,6 +159,17 @@ public class RyurexApiClient
 			.post(RequestBody.create(JSON, gson.toJson(body)))
 			.build();
 		execute(request, url, type, callback);
+	}
+
+	/** Nothing may leave this computer while "Enable Ryurex sync" is off, even with a saved key. */
+	private <T> boolean blockedBySyncOff(Consumer<ApiResult<T>> callback)
+	{
+		if (config.syncEnabled())
+		{
+			return false;
+		}
+		callback.accept(ApiResult.fail(ApiResult.Status.NOT_SENT, 0, "Sync is off"));
+		return true;
 	}
 
 	private <T> void execute(Request request, HttpUrl url, Class<T> type, Consumer<ApiResult<T>> callback)

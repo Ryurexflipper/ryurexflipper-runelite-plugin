@@ -3,6 +3,7 @@ package com.ryurex.flipper.ui;
 import com.ryurex.flipper.RyurexFlipperConfig;
 import com.ryurex.flipper.api.MarketRow;
 import com.ryurex.flipper.tracking.AccountBook;
+import com.ryurex.flipper.tracking.GeTaxRules;
 import com.ryurex.flipper.tracking.OfferSnapshot;
 import com.ryurex.flipper.tracking.RecipeBook;
 import com.ryurex.flipper.tracking.SessionLog;
@@ -238,7 +239,7 @@ public class SlotOverlay extends Overlay
 			{
 				int sold = o.getQuantitySold();
 				long each = sold > 0 ? o.getSpent() / sold : o.getPrice();
-				long total = (each - Fmt.geTax(each) - cost) * (sold > 0 ? sold : o.getTotalQuantity());
+				long total = (each - GeTaxRules.taxPerItem(o.getItemId(), each) - cost) * (sold > 0 ? sold : o.getTotalQuantity());
 				second.add(new Part("  " + (sold > 0 ? "You " : "Est ") + Fmt.signedExact(total),
 					total >= 0 ? Theme.OK : Theme.BAD));
 			}

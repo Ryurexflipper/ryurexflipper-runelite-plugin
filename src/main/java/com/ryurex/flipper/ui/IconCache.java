@@ -45,12 +45,18 @@ public class IconCache
 	/** Ids the mirror does not have; not asked again this session. */
 	private final Set<Integer> missing = Collections.synchronizedSet(new HashSet<>());
 	/** One thread: reads/writes the disk folder and keeps downloads gentle. */
-	private final ExecutorService worker = Executors.newSingleThreadExecutor(r ->
+	private volatile ExecutorService worker = newWorker();
+
+	private static ExecutorService newWorker()
 	{
+		return Executors.newSingleThreadExecutor(r ->
+		{
 		Thread t = new Thread(r, "ryurex-icons");
 		t.setDaemon(true);
 		return t;
-	});
+		});
+	}
+
 	private volatile Filepath dir;
 
 	@Inject
@@ -63,6 +69,11 @@ public class IconCache
 	/** Folder for saved icons; call once at startup. Without it icons are kept in memory only. */
 	public void start(Filepath folder)
 	{
+		if (worker.isShutdown())
+		{
+			worker = newWorker();   // the plugin was switched off and on again
+		}
+		loading.clear();
 		try
 		{
 			if (!folder.exists())

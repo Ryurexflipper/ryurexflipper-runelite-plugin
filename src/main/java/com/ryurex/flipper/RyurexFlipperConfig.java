@@ -155,7 +155,7 @@ public interface RyurexFlipperConfig extends Config
 	@ConfigItem(
 		keyName = "sendOffers",
 		name = "Send my GE offers",
-		description = "Sends the items, prices and times of your Grand Exchange fills to Ryurex so flips appear on the Tracking page. No account name is sent.",
+		description = "Sends the items, prices and times of your Grand Exchange fills to Ryurex so flips appear on the Tracking page. Trades from the last 30 days that this computer already knows are sent too. No account name is sent.",
 		warning = "This feature submits your IP address to a 3rd-party server not controlled or verified by RuneLite developers",
 		position = 4,
 		section = CONNECTION

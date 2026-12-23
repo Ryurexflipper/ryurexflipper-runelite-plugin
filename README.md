@@ -71,7 +71,7 @@ Nothing is sent to Ryurexflipper until you press **Connect** and accept the noti
 | Your IP address and API key | With every request to ryurexflipper.bond |
 | The items you look at, and your capital for Picks | When you use those tabs |
 | Your favourites, block list and alerts | To keep them in sync with your account |
-| Your own Grand Exchange offers: item, price, quantity, time, and a hash that keeps your accounts apart | **Only if you turn on "Send my GE offers"** |
+| Your own Grand Exchange offers: item, price, quantity, time, and a hash that keeps your accounts apart | **Only if you turn on "Send my GE offers"**. Trades from the last 30 days that RuneLite or this plugin saved on your PC are then sent too, and "Sync now" also uploads older saved flips |
 
 **Never sent:** your character name, login, password, chat, location, or anything about other players.
 

@@ -354,7 +354,7 @@ public class RyurexFlipperPlugin extends Plugin
 				return;
 			}
 			p.openItem(id, name);
-			clientToolbar.openPanel(b);
+			com.ryurex.flipper.ui.Edt.run(() -> clientToolbar.openPanel(b));   // answers arrive on a network thread
 		});
 		alertTimer = executor.scheduleWithFixedDelay(alertWatcher::check, 45, 60, TimeUnit.SECONDS);
 		// Turned on while already logged in (or toggled off and on): RuneLite will not replay the login, so read

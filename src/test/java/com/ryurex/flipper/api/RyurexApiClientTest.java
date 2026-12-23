@@ -69,6 +69,12 @@ public class RyurexApiClientTest
 			}
 
 			@Override
+			public boolean syncEnabled()
+			{
+				return true;
+			}
+
+			@Override
 			public ServerMode serverMode()
 			{
 				return ServerMode.CUSTOM;
@@ -189,6 +195,28 @@ public class RyurexApiClientTest
 		assertEquals("dragon bones", s.seen.url().queryParameter("q"));
 		assertNull("blank params are dropped", s.seen.url().queryParameter("empty"));
 		assertEquals("\"abc\"", s.seen.header("If-None-Match"));
+	}
+
+	@Test
+	public void savedKeyIsNotUsedWhileSyncIsOff()
+	{
+		FakeServer s = new FakeServer(200, "{}");
+		OkHttpClient http = new OkHttpClient.Builder().addInterceptor(s).build();
+		RyurexApiClient api = new RyurexApiClient(http, new Gson(), new RyurexFlipperConfig()
+		{
+			@Override
+			public String apiKey()
+			{
+				return KEY;
+			}
+		});
+		java.util.List<ApiResult.Status> out = new java.util.ArrayList<>();
+		// a blocked request answers at once, on this thread
+		api.get("api/v1/plugin/ping", AuthMe.class, r -> out.add(r.getStatus()));
+		api.get("api/v1/plugin/market", new java.util.HashMap<>(), "", MarketPage.class, r -> out.add(r.getStatus()));
+		api.post("api/v1/plugin/blocklist", new java.util.HashMap<>(), Object.class, r -> out.add(r.getStatus()));
+		assertEquals(java.util.Collections.nCopies(3, ApiResult.Status.NOT_SENT), out);
+		assertNull(s.seen);
 	}
 
 	@Test
