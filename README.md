@@ -51,7 +51,7 @@ Lost your key? `!apikey new` replaces it, and the old key stops working.
 
 ### Use it with your own PC (local API key)
 
-If you run the [Ryurexflipper engine](https://github.com/Ryurexflipper/RYUREX-OSRS-Ultimate-Flipper) yourself, the plugin
+If you run the Ryurexflipper engine yourself, the plugin
 can use that instead of ryurexflipper.bond:
 
 1. In the Ryurexflipper desktop app, open **Settings** and find **RuneLite plugin - local API key (this PC only)**.
@@ -76,6 +76,49 @@ Nothing is sent to Ryurexflipper until you press **Connect** and accept the noti
 **Never sent:** your character name, login, password, chat, location, or anything about other players.
 
 Item icons are downloaded from RuneLite's public files on the jsDelivr CDN. Your API key is never sent there.
+
+## Compliance
+
+Checked against the [Plugin Hub README](https://github.com/runelite/plugin-hub#readme), RuneLite's
+[Rejected or Rolled Back Features](https://github.com/runelite/runelite/wiki/Rejected-or-Rolled-Back-Features) and Jagex's
+[Third Party Client Guidelines](https://secure.runescape.com/m=news/third-party-client-guidelines?oldschool=1) on
+23 December 2026. This is our own check, not an approval by RuneLite or Jagex. We repeat it before every update.
+
+**Game rules**
+
+| Rule | This plugin |
+|---|---|
+| No automation | It never clicks, types, or places, changes or cancels an offer. Price hints are text on screen; you type the price yourself |
+| No text put into the chatbox | It only reads which Grand Exchange prompt is open |
+| No new or changed menu entries | It adds, removes and reorders none. A click on an offer slot is only observed, to open that item in the side panel |
+| No changes to game interfaces or click zones | It draws its own overlays and does not move, resize, hide or unhide game components |
+| No combat, boss, prayer or PvP help | It covers the Grand Exchange and money-making calculations only |
+| No data about other players | It does not read or send any |
+
+**Code rules**
+
+| Rule | This plugin |
+|---|---|
+| Java only, readable source | Java 11, not minified or obfuscated, `build=standard` |
+| No extra dependencies | Only what RuneLite provides. Lombok is used while building |
+| No reflection, native code, external programs or code downloaded at runtime | None |
+| Network through RuneLite's own client | Uses the injected `OkHttpClient` and `Gson`, never its own |
+| Files through RuneLite's `Filepath` | Saves in its own plugin folder, or in a file you choose for import and export |
+| No `Thread.sleep`, `Thread.interrupt`, `System.getenv`, `Robot` or `Client.menuAction` | None. Links open with `LinkBrowser.browse`, which is allowed |
+| Does not change other plugins or the RuneLite window | It changes only its own settings, and opens its own windows when you ask |
+| Cleans up | Turning the plugin off removes its panel and overlays |
+
+**Privacy and cost**
+
+| Rule | This plugin |
+|---|---|
+| Third-party servers are opt-in | Off by default, with RuneLite's warning about your IP address. No request is made, not even for icons, until you accept |
+| Sending your offers is a separate choice | "Send my GE offers" is also off by default, with the same warning. See [What is sent](#what-is-sent) |
+| No important features behind a paid service | Every feature works with the free key. Optional Discord supporter roles only raise limits, such as the number of alerts and requests |
+| Open source | [BSD-2-Clause](LICENSE) |
+
+Run `bash tools/compliance_check.sh` to search the source for forbidden code, and `./gradlew test` to run the tests. If you
+find something that breaks a rule, please [open an issue](../../issues). We will fix it.
 
 ## Settings worth knowing
 
@@ -102,8 +145,10 @@ You need JDK 11.
 ./gradlew run     # start a development client with the plugin
 ```
 
-`bash tools/compliance_check.sh` searches the code for things the Plugin Hub does not allow.
+See [Compliance](#compliance) for the Plugin Hub check.
 
 ## License
 
-[BSD-2-Clause](LICENSE). This is an independent fan project, not affiliated with Jagex or RuneLite.
+[BSD-2-Clause](LICENSE). This is an independent fan project, not affiliated with RuneLite.
+
+Created using intellectual property belonging to Jagex Limited under the terms of Jagex's Fan Content Policy. This content is not endorsed by or affiliated with Jagex.

@@ -56,15 +56,16 @@ public final class ListIo
 
 	public static String toJson(List<Item> items)
 	{
-		JsonArray a = new JsonArray();
+		StringBuilder sb = new StringBuilder("[");
 		for (Item i : items)
 		{
 			JsonObject o = new JsonObject();
 			o.addProperty("id", i.id);
 			o.addProperty("name", i.name);
-			a.add(o);
+			// JsonObject writes its own valid JSON, so no Gson instance is needed (Plugin Hub rule)
+			sb.append(sb.length() > 1 ? ",\n  " : "\n  ").append(o);
 		}
-		return new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(a) + "\n";
+		return sb.append(items.isEmpty() ? "]\n" : "\n]\n").toString();
 	}
 
 	private static String csvField(String s)

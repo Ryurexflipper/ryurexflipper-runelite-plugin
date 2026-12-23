@@ -21,7 +21,11 @@ patterns=(
   'menuAction|invokeMenuAction'
   'runScript'
   'ChatboxTextInput'
-  'new Gson\(\)|new GsonBuilder\(\)'
+  'new ([a-z.]+\.)?(Gson|GsonBuilder|OkHttpClient)(\.Builder)?\('
+  'java\.nio\.file\.(Files|Paths)|\bFiles\.|\bPaths\.get|RandomAccessFile'
+  'System\.(getenv|load|loadLibrary)|java\.lang\.(Runtime|management|reflect)|com\.sun\.jna'
+  '\.interrupt\('
+  'hopToWorld|setCanSendPackets|Filepath\.Unchecked'
   'LinkBrowser\.open\('
   'com\.example|ExamplePlugin|ExampleConfig'
 )

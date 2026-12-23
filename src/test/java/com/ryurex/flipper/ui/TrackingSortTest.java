@@ -2,33 +2,32 @@ package com.ryurex.flipper.ui;
 
 import static org.junit.Assert.assertEquals;
 
-import com.ryurex.flipper.api.FlipRow;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Test;
 
 public class TrackingSortTest
 {
-	private static FlipRow row(String name, long ts, long profit)
+	private static ItemFlips row(String name, long ts, long profit)
 	{
-		FlipRow r = new FlipRow();
-		r.setName(name);
-		r.setTs(ts);
-		r.setEstProfit(profit);
+		ItemFlips r = new ItemFlips();
+		r.name = name;
+		r.ts = ts;
+		r.profit = profit;
 		return r;
 	}
 
 	private static List<String> order(int sort)
 	{
-		List<FlipRow> rows = new ArrayList<>();
+		List<ItemFlips> rows = new ArrayList<>();
 		rows.add(row("Cake", 200, 50));
 		rows.add(row("apple", 300, -10));
 		rows.add(row("Bread", 100, 900));
 		rows.sort(TrackingTab.rowOrder(sort));
 		List<String> names = new ArrayList<>();
-		for (FlipRow r : rows)
+		for (ItemFlips r : rows)
 		{
-			names.add(r.getName());
+			names.add(r.name);
 		}
 		return names;
 	}

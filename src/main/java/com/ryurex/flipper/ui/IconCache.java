@@ -1,5 +1,6 @@
 package com.ryurex.flipper.ui;
 
+import com.ryurex.flipper.RyurexFlipperConfig;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -38,6 +39,7 @@ public class IconCache
 	private static final int MAX_BYTES = 64 * 1024;
 
 	private final OkHttpClient http;
+	private final RyurexFlipperConfig config;
 	private final Map<Integer, ImageIcon> memory = new ConcurrentHashMap<>();
 	private final Set<Integer> loading = Collections.synchronizedSet(new HashSet<>());
 	/** Ids the mirror does not have; not asked again this session. */
@@ -52,9 +54,10 @@ public class IconCache
 	private volatile Filepath dir;
 
 	@Inject
-	public IconCache(OkHttpClient http)
+	public IconCache(OkHttpClient http, RyurexFlipperConfig config)
 	{
 		this.http = http;
+		this.config = config;
 	}
 
 	/** Folder for saved icons; call once at startup. Without it icons are kept in memory only. */
@@ -125,6 +128,10 @@ public class IconCache
 			byte[] bytes = readDisk(itemId);
 			if (bytes == null)
 			{
+				if (!config.syncEnabled())
+				{
+					return; // no network before the user accepted the notice; asked again on the next refresh
+				}
 				bytes = download(itemId);
 				if (bytes != null)
 				{

@@ -18,7 +18,11 @@ import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -323,21 +327,21 @@ class TrackingTab implements Tab
 		return searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
 	}
 
-	/** Order for the server rows; index matches SORTS. */
-	static java.util.Comparator<FlipRow> rowOrder(int sort)
+	/** Order for the item rows; index matches SORTS. */
+	static Comparator<ItemFlips> rowOrder(int sort)
 	{
 		switch (sort)
 		{
 			case 1:
-				return java.util.Comparator.comparingLong(FlipRow::getTs);
+				return Comparator.comparingLong((ItemFlips f) -> f.ts);
 			case 2:
-				return java.util.Comparator.comparingLong(FlipRow::getEstProfit).reversed();
+				return Comparator.comparingLong((ItemFlips f) -> f.profit).reversed();
 			case 3:
-				return java.util.Comparator.comparingLong(FlipRow::getEstProfit);
+				return Comparator.comparingLong((ItemFlips f) -> f.profit);
 			case 4:
-				return java.util.Comparator.comparing(f -> f.getName() == null ? "" : f.getName().toLowerCase());
+				return Comparator.comparing(f -> f.name == null ? "" : f.name.toLowerCase());
 			default:
-				return java.util.Comparator.comparingLong(FlipRow::getTs).reversed();
+				return Comparator.comparingLong((ItemFlips f) -> f.ts).reversed();
 		}
 	}
 
@@ -360,7 +364,6 @@ class TrackingTab implements Tab
 				shown.add(f);
 			}
 		}
-		shown.sort(rowOrder(Math.max(0, sortBox.getSelectedIndex())));
 
 		// The server totals only cover rows the server has. Add up what is shown, plus flips RuneLite saw
 		// that are not on the account yet, so the number matches the Trades and Item views.
@@ -417,7 +420,9 @@ class TrackingTab implements Tab
 			? "No flips yet. Trades you make will appear here." : "No flips match.") : " ");
 
 		list.removeAll();
-		for (FlipRow f : shown)
+		List<ItemFlips> perItem = ItemFlips.of(shown);
+		perItem.sort(rowOrder(Math.max(0, sortBox.getSelectedIndex())));
+		for (ItemFlips f : perItem)
 		{
 			list.add(card(f, now));
 		}
@@ -461,31 +466,36 @@ class TrackingTab implements Tab
 		return p;
 	}
 
-	private JPanel card(FlipRow f, long now)
+	private JPanel card(ItemFlips f, long now)
 	{
-		JLabel badge;
-		JLabel left;
-		JLabel right;
-		JLabel third;
-		if (f.isOpen())
-		{
-			badge = Cards.text("Open", Theme.ACCENT);
-			left = Cards.text(f.getQty() + " x", Theme.MUTED);
-			third = Cards.text("Buy " + Fmt.exact(f.getBuy()), Theme.MUTED);
-			right = Cards.text(Fmt.ago(f.getTs(), now), Theme.MUTED);
-		}
-		else
-		{
-			badge = Cards.text(Fmt.signedGp(f.getEstProfit()), Cards.profitColor(f.getEstProfit()));
-			left = Cards.text(f.getQty() + " x", Theme.MUTED);
-			third = Cards.text("Buy " + Fmt.exact(f.getBuy()) + " / Sell " + Fmt.exact(f.getSell()), Theme.MUTED);
-			right = Cards.text(Fmt.pct(f.getRoiPct()) + " " + Fmt.ago(f.getTs(), now), Cards.profitColor(f.getProfitUnit()));
-		}
-		String name = f.getName() == null || f.getName().isEmpty() ? "Item " + f.getItemId() : f.getName();
+		boolean open = f.isOpen();
+		String name = f.name == null || f.name.isEmpty() ? "Item " + f.itemId : f.name;
+		JLabel badge = open ? Cards.text("Open", Theme.ACCENT) : Cards.text(Fmt.signedGp(f.profit), Cards.profitColor(f.profit));
+		JLabel left = Cards.text(f.progress(liveRest(f.itemId, false), liveRest(f.itemId, true)), Theme.MUTED);
+		JLabel right = open ? Cards.text(Fmt.ago(f.ts, now), Theme.MUTED)
+			: Cards.text(Fmt.pct(f.roiPct()) + " " + Fmt.ago(f.ts, now), Cards.profitColor(f.profit));
+		JLabel third = Cards.text("Buy " + Fmt.exact(f.buyEach()) + (open ? "" : " / Sell " + Fmt.exact(f.sellEach())), Theme.MUTED);
 		String tip = "<html>" + ConnectPanel.escape(name)
-			+ (f.isOpen() ? "<br>Not sold yet" : "<br>Profit each: " + Fmt.signedExact(f.getProfitUnit()))
+			+ (open ? "<br>Not sold yet" : "<br>Profit each: " + Fmt.signedExact(f.profit / Math.max(1, f.soldQty)))
+			+ (f.sales > 1 ? "<br>" + f.sales + " sales added up, prices are averages" : "")
 			+ "<br>Profit is after 2% GE tax<br>click for stats</html>";
-		return Cards.itemCard3(items, f.getItemId(), name, badge, left, right, third, tip);
+		return Cards.itemCard3(items, f.itemId, name, badge, left, right, third, tip);
+	}
+
+	/** Items that live offers for this item still have to buy or sell. */
+	private long liveRest(int itemId, boolean buy)
+	{
+		GrandExchangeOfferState wanted = buy ? GrandExchangeOfferState.BUYING : GrandExchangeOfferState.SELLING;
+		long rest = 0;
+		for (int i = 0; i < SlotBoard.SLOTS; i++)
+		{
+			OfferSnapshot o = board.get(i);
+			if (o != null && o.getItemId() == itemId && o.getState() == wanted)
+			{
+				rest += Math.max(0, o.getTotalQuantity() - o.getQuantitySold());
+			}
+		}
+		return rest;
 	}
 
 	/** The items in your 8 GE slots right now, with current Ryurex prices. */
@@ -526,26 +536,28 @@ class TrackingTab implements Tab
 				local.add(f);
 			}
 		}
-		int sortIdx = Math.max(0, sortBox.getSelectedIndex());
-		local.sort(sortIdx == 1 ? java.util.Comparator.comparingLong((FlipLog.Flip f) -> f.ts)
-			: sortIdx == 2 ? java.util.Comparator.comparingLong((FlipLog.Flip f) -> f.profit).reversed()
-			: sortIdx == 3 ? java.util.Comparator.comparingLong((FlipLog.Flip f) -> f.profit)
-			: sortIdx == 4 ? java.util.Comparator.comparing((FlipLog.Flip f) -> String.valueOf(flipLog.name(f.itemId)).toLowerCase())
-			: java.util.Comparator.comparingLong((FlipLog.Flip f) -> f.ts).reversed());
-		int localTotal = local.size();
-		if (local.size() > 15)
+		Map<ItemFlips, List<FlipLog.Flip>> parts = new HashMap<>();
+		List<ItemFlips> perItem = new ArrayList<>();
+		for (List<FlipLog.Flip> group : ItemFlips.group(local))
 		{
-			local = new java.util.ArrayList<>(local.subList(0, 15));
+			ItemFlips sum = ItemFlips.sum(group);
+			sum.name = flipLog.name(sum.itemId);
+			parts.put(sum, group);
+			perItem.add(sum);
 		}
+		perItem.sort(rowOrder(Math.max(0, sortBox.getSelectedIndex())));
+		int localTotal = perItem.size();
 		if (!local.isEmpty())
 		{
 			JLabel head = Cards.text("Seen by RuneLite, not on your account yet (" + localTotal + ")", Theme.GOLD);
 			head.setToolTipText("Press Sync now in the footer to upload these");
 			head.setBorder(BorderFactory.createEmptyBorder(4, 2, 2, 2));
 			slotsPanel.add(head);
-			for (FlipLog.Flip f : local)
+			for (ItemFlips f : perItem.subList(0, Math.min(15, localTotal)))
 			{
-				slotsPanel.add(localFlipCard(f, nowS));
+				// a single flip keeps its own card, with right-click delete
+				List<FlipLog.Flip> group = parts.get(f);
+				slotsPanel.add(group.size() == 1 ? localFlipCard(group.get(0), nowS) : card(f, nowS));
 			}
 			any = true;
 		}

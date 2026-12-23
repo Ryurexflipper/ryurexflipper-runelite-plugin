@@ -42,4 +42,18 @@ public class ListIoTest
 		assertTrue(ListIo.parse("{not json").isEmpty());
 		assertTrue(ListIo.parse(null).isEmpty());
 	}
+
+	@Test
+	public void exportedJsonIsValidAndReadsBack()
+	{
+		assertEquals("[]\n", ListIo.toJson(new ArrayList<>()));
+		List<ListIo.Item> in = new ArrayList<>();
+		in.add(new ListIo.Item(4151, "Abyssal whip"));
+		in.add(new ListIo.Item(1, "Odd, \"name\" \\ [x]"));
+		String json = ListIo.toJson(in);
+		assertEquals(2, new com.google.gson.JsonParser().parse(json).getAsJsonArray().size());
+		List<ListIo.Item> back = ListIo.parse(json);
+		assertEquals(4151, back.get(0).id);
+		assertEquals("Odd, \"name\" \\ [x]", back.get(1).name);
+	}
 }
