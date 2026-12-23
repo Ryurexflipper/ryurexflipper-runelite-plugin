@@ -114,7 +114,7 @@ Checked against the [Plugin Hub README](https://github.com/runelite/plugin-hub#r
 |---|---|
 | Third-party servers are opt-in | Off by default, with RuneLite's warning about your IP address. No request is made, not even for icons, until you accept |
 | Sending your offers is a separate choice | "Send my GE offers" is also off by default, with the same warning. See [What is sent](#what-is-sent) |
-| No important features behind a paid service | Every feature works with the free key. Optional Discord supporter roles only raise limits, such as the number of alerts and requests |
+| No important features behind a paid service | Every feature works with the free key, and everyone gets the same limits |
 | Open source | [BSD-2-Clause](LICENSE) |
 
 Run `bash tools/compliance_check.sh` to search the source for forbidden code, and `./gradlew test` to run the tests. If you
